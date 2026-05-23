@@ -1,0 +1,73 @@
+# Self-signed Issuer + per-operator Certificate that produces the webhook
+# server cert each operator Deployment mounts (via secret
+# <op>operator-webhook-server-cert).
+#
+# Reconstructed from the operator-sdk / kubebuilder default scaffold —
+# matches the resources we observed in Funcom's pre-built VHDX (kine keys
+# /registry/cert-manager.io/issuers/.../operators-selfsigned-issuer and
+# /registry/cert-manager.io/certificates/funcom-operators/<op>operator-serving-cert)
+# but those objects don't carry a last-applied annotation in the kine DB
+# (created by the cert-manager controller), so we author them ourselves.
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: operators-selfsigned-issuer
+  namespace: funcom-operators
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: battlegroupoperator-serving-cert
+  namespace: funcom-operators
+spec:
+  dnsNames:
+  - battlegroupoperator-webhook-svc.funcom-operators.svc
+  - battlegroupoperator-webhook-svc.funcom-operators.svc.cluster.local
+  issuerRef:
+    kind: Issuer
+    name: operators-selfsigned-issuer
+  secretName: battlegroupoperator-webhook-server-cert
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: databaseoperator-serving-cert
+  namespace: funcom-operators
+spec:
+  dnsNames:
+  - databaseoperator-webhook-svc.funcom-operators.svc
+  - databaseoperator-webhook-svc.funcom-operators.svc.cluster.local
+  issuerRef:
+    kind: Issuer
+    name: operators-selfsigned-issuer
+  secretName: databaseoperator-webhook-server-cert
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: serveroperator-serving-cert
+  namespace: funcom-operators
+spec:
+  dnsNames:
+  - serveroperator-webhook-svc.funcom-operators.svc
+  - serveroperator-webhook-svc.funcom-operators.svc.cluster.local
+  issuerRef:
+    kind: Issuer
+    name: operators-selfsigned-issuer
+  secretName: serveroperator-webhook-server-cert
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: utilitiesoperator-serving-cert
+  namespace: funcom-operators
+spec:
+  dnsNames:
+  - utilitiesoperator-webhook-svc.funcom-operators.svc
+  - utilitiesoperator-webhook-svc.funcom-operators.svc.cluster.local
+  issuerRef:
+    kind: Issuer
+    name: operators-selfsigned-issuer
+  secretName: utilitiesoperator-webhook-server-cert

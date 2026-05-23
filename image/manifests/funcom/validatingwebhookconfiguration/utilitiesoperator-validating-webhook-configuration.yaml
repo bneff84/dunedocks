@@ -1,0 +1,28 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  annotations:
+    cert-manager.io/inject-ca-from: funcom-operators/utilitiesoperator-serving-cert
+  name: utilitiesoperator-validating-webhook-configuration
+webhooks:
+- admissionReviewVersions:
+  - v1
+  clientConfig:
+    service:
+      name: utilitiesoperator-webhook-svc
+      namespace: funcom-operators
+      path: /validate-igw-funcom-com-v1-imagepreheat
+  failurePolicy: Fail
+  name: vimagepreheat.kb.io
+  rules:
+  - apiGroups:
+    - igw.funcom.com
+    apiVersions:
+    - v1
+    operations:
+    - CREATE
+    - UPDATE
+    - DELETE
+    resources:
+    - imagepreheats
+  sideEffects: None

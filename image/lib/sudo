@@ -1,0 +1,17 @@
+#!/bin/sh
+# Funcom's battlegroup.sh calls `sudo kubectl ...` and, for some subcommands,
+# `sudo VAR=value kubectl ...` (e.g. `battlegroup.sh edit` passes
+# KUBE_EDITOR=.../bg-util). Inside this container we already run as root, so a
+# real sudo is unnecessary. This shim makes the upstream scripts work
+# unmodified: it drops sudo's own options, applies any leading VAR=value
+# environment assignments the way real sudo does, then execs the rest.
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        -n|-H|-E) shift ;;
+        --) shift; break ;;
+        [A-Za-z_]*=*) export "$1"; shift ;;   # leading VAR=value -> real env assignment
+        -*) shift ;;
+        *) break ;;
+    esac
+done
+exec "$@"

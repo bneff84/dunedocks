@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>Dune-Awakening-Server</Name>
+  <Repository>dunedocks/dune-awakening-server:dev</Repository>
+  <Registry/>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>bash</Shell>
+  <Privileged>true</Privileged>
+  <Support/>
+  <Project>https://duneawakening.com/self-hosted-servers/</Project>
+  <Overview>Run a Dune: Awakening self-hosted server on Unraid. Packages Funcom's official k3s-based self-hosted server stack into a single container - no Windows VM required. Requires a self-hosting token from your Dune account page and a CPU with AVX2. 16 GB RAM minimum (the Hagga Basin map server alone is 12 GB). For internet play, forward TCP 31982 and UDP 7777-7810 to this server. First boot downloads ~5 GB and takes 10-15 minutes.</Overview>
+  <Category>GameServers:</Category>
+  <WebUI/>
+  <TemplateURL/>
+  <Icon>https://duneawakening.com/favicon.ico</Icon>
+  <ExtraParams>--cgroupns=host -p 7777-7810:7777-7810/udp</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires/>
+  <Description>Dune: Awakening self-hosted server, dockerized. Runs Funcom's unmodified server images and Kubernetes operators inside an in-container k3s cluster. Needs a privileged container. After install, also forward UDP 7777-7810 on your router (published via Extra Parameters).</Description>
+  <Config Name="FLS Token" Target="FLS_TOKEN" Default="" Mode="" Description="Self-hosting token (JWT) from your Dune: Awakening account page. Required." Type="Variable" Display="always" Required="true" Mask="true"/>
+  <Config Name="World Name" Target="WORLD_NAME" Default="My Sietch" Mode="" Description="Display name for your world (max 50 characters)." Type="Variable" Display="always" Required="true" Mask="false">My Sietch</Config>
+  <Config Name="World Region" Target="WORLD_REGION" Default="North America" Mode="" Description="Region: Asia, Europe, North America, Oceania, or South America." Type="Variable" Display="always" Required="true" Mask="false">North America</Config>
+  <Config Name="External IP" Target="EXTERNAL_IP" Default="" Mode="" Description="Public IP that players connect to. Leave blank for LAN-only play." Type="Variable" Display="always" Required="false" Mask="false"/>
+  <Config Name="Server Password" Target="SERVER_PASSWORD" Default="" Mode="" Description="Join password for the world. Leave blank for an open server anyone can join. Disallowed characters: single quote, double quote, pipe, backslash. Applied once on first world creation." Type="Variable" Display="always" Required="false" Mask="true"/>
+  <Config Name="Server Display Name" Target="SERVER_DISPLAY_NAME" Default="" Mode="" Description="In-game display name shown for every Sietch. Leave blank for the game default." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="RMQ Port (TCP)" Target="31982" Default="31982" Mode="tcp" Description="Game RabbitMQ (AMQP/TLS). Forward this TCP port on your router. The game-server UDP range 7777-7810 is published via Extra Parameters - forward that UDP range on your router too." Type="Port" Display="always" Required="true" Mask="false">31982</Config>
+  <Config Name="Steam Files" Target="/data/steam" Default="/mnt/user/appdata/dune-awakening/steam" Mode="rw" Description="Funcom server files downloaded by steamcmd (~5 GB)." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/dune-awakening/steam</Config>
+  <Config Name="k3s State" Target="/data/k3s" Default="/mnt/user/appdata/dune-awakening/k3s" Mode="rw" Description="k3s cluster state and container image cache." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/dune-awakening/k3s</Config>
+  <Config Name="World Data" Target="/data/world" Default="/mnt/user/appdata/dune-awakening/world" Mode="rw" Description="Postgres data and world saves. BACK THIS UP." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/dune-awakening/world</Config>
+  <Config Name="Update On Start" Target="UPDATE_ON_START" Default="true" Mode="" Description="Run steamcmd update on every container start. Set the container to restart nightly to auto-update." Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
+  <Config Name="Start Battlegroup" Target="START_BATTLEGROUP" Default="true" Mode="" Description="Start the game-server pods. Set false to bring up only infrastructure (db, queues)." Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
+  <Config Name="Skip CPU Check" Target="SKIP_CPU_CHECK" Default="false" Mode="" Description="Skip the AVX2 CPU requirement check. Leave false unless you are certain a hypervisor is masking the CPU flag - the game servers will not run without real AVX2 support." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+</Container>

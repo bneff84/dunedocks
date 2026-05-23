@@ -1,0 +1,92 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  annotations:
+    cert-manager.io/inject-ca-from: funcom-operators/battlegroupoperator-serving-cert
+  name: battlegroupoperator-validating-webhook-configuration
+webhooks:
+- admissionReviewVersions:
+  - v1
+  clientConfig:
+    service:
+      name: battlegroupoperator-webhook-svc
+      namespace: funcom-operators
+      path: /validate-igw-funcom-com-v1-battlegroup
+  failurePolicy: Fail
+  name: vbattlegroup.kb.io
+  rules:
+  - apiGroups:
+    - igw.funcom.com
+    apiVersions:
+    - v1
+    operations:
+    - CREATE
+    - UPDATE
+    - DELETE
+    resources:
+    - battlegroups
+  sideEffects: None
+- admissionReviewVersions:
+  - v1
+  clientConfig:
+    service:
+      name: battlegroupoperator-webhook-svc
+      namespace: funcom-operators
+      path: /validate-igw-funcom-com-v1-datareset
+  failurePolicy: Fail
+  name: vdatareset.kb.io
+  rules:
+  - apiGroups:
+    - igw.funcom.com
+    apiVersions:
+    - v1
+    operations:
+    - CREATE
+    - UPDATE
+    - DELETE
+    resources:
+    - dataresets
+  sideEffects: None
+- admissionReviewVersions:
+  - v1
+  clientConfig:
+    service:
+      name: battlegroupoperator-webhook-svc
+      namespace: funcom-operators
+      path: /validate-igw-funcom-com-v1-serverrestart
+  failurePolicy: Fail
+  name: vserverrestart.kb.io
+  rules:
+  - apiGroups:
+    - igw.funcom.com
+    apiVersions:
+    - v1
+    operations:
+    - CREATE
+    - UPDATE
+    - DELETE
+    resources:
+    - serverrestarts
+  sideEffects: None
+- admissionReviewVersions:
+  - v1
+  clientConfig:
+    service:
+      name: battlegroupoperator-webhook-svc
+      namespace: funcom-operators
+      path: /validate-igw-funcom-com-v1-cachedfileoverlay
+  failurePolicy: Fail
+  name: vcachedfileoverlays.kb.io
+  rules:
+  - apiGroups:
+    - igw.funcom.com
+    apiVersions:
+    - v1
+    operations:
+    - CREATE
+    - UPDATE
+    - DELETE
+    resources:
+    - cachedfileoverlays
+    - cachedfileoverlays/status
+  sideEffects: None

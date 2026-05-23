@@ -1,0 +1,7 @@
+# Research artifacts — large, regenerable, not part of the deliverable.
+/extracted/
+/.scratch/
+/.local/
+*.swp
+*.tar
+/dist/

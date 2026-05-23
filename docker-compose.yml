@@ -1,0 +1,43 @@
+# dunedocks — Dune: Awakening self-hosted server.
+#
+# Quick start:
+#   1. Get a self-hosting token from your Dune: Awakening account page.
+#   2. Put it in FLS_TOKEN below (or a .env file next to this compose file).
+#   3. docker compose up -d
+#   4. Forward TCP 31982 on your router to this host for outside players.
+#
+# First boot downloads ~5 GB via steamcmd and pulls container images; give it
+# 10-15 minutes. Watch progress with: docker compose logs -f
+services:
+  dune-server:
+    image: dunedocks/dune-awakening-server:dev
+    container_name: dune-awakening-server
+    # k3s needs to mount cgroups, create network namespaces and run iptables.
+    privileged: true
+    cgroup: host
+    restart: unless-stopped
+    stop_grace_period: 60s
+    environment:
+      # --- required ---
+      FLS_TOKEN: "${FLS_TOKEN:?set FLS_TOKEN to your Dune self-hosting token}"
+      WORLD_NAME: "${WORLD_NAME:-My Sietch}"
+      WORLD_REGION: "${WORLD_REGION:-North America}"   # Asia | Europe | North America | Oceania | South America
+      # --- optional ---
+      EXTERNAL_IP: "${EXTERNAL_IP:-}"            # public IP players connect to; blank = LAN only
+      SERVER_PASSWORD: "${SERVER_PASSWORD:-}"    # join password; blank = open server
+      SERVER_DISPLAY_NAME: "${SERVER_DISPLAY_NAME:-}"  # in-game name for every Sietch
+      UPDATE_ON_START: "${UPDATE_ON_START:-true}"   # steamcmd update every boot
+      START_BATTLEGROUP: "${START_BATTLEGROUP:-true}"  # false = bring up infra but no game servers
+      SKIP_CPU_CHECK: "${SKIP_CPU_CHECK:-false}"   # true = skip the AVX2 hard-requirement check
+    ports:
+      - "31982:31982/tcp"        # game RabbitMQ (AMQP/TLS)
+      - "7777-7810:7777-7810/udp" # game-server traffic (one UDP port per map server)
+    volumes:
+      - dune-steam:/data/steam   # Funcom server files (steamcmd-managed)
+      - dune-k3s:/data/k3s       # k3s state + containerd image cache
+      - dune-world:/data/world   # postgres data + world saves — back this up
+
+volumes:
+  dune-steam:
+  dune-k3s:
+  dune-world:
